@@ -301,7 +301,7 @@ def parse_amrfinder_results(output, split_map=None):
                 categories.append(categorize_class(class_upper))
 
             for category in categories:
-                if category == 'Penicillins' and subtype != 'POINT':
+                if category == 'Penicillins' and subtype not in ('POINT', 'POINT_DISRUPT'):
                     category = 'Bla_acquired'
 
                 if category == 'Other Classes':

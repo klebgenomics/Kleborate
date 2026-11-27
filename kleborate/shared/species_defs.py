@@ -48,6 +48,12 @@ def is_ko_complex(results):
         return True
     if species.startswith('Klebsiella spallanzanii'):
         return True
+    if species.startswith('Klebsiella mammaliorum'):
+        return True
+    if species.startswith('Klebsiella Taxon 1'):
+        return True
+    if species.startswith('Klebsiella Taxon 2'):
+        return True
     return False
 
 

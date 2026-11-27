@@ -5,7 +5,7 @@ Modules for *Klebsiella pneumoniae* species complex
 
 .. code-block:: Python
 
-   --preset kpsc
+   --preset kpsc_all
 
 These modules will be run if the ``enterobacterales__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
 
@@ -1095,6 +1095,9 @@ KpSC cgMLST
 
 This module performs cgMLST using the `MiST <https://github.com/BioinformaticsPlatformWIV-ISP/MiST>`_ tool, to type against the `KpSC cgMLST scheme <https://doi.org/10.1371/journal.pone.0004982>`_ hosted by BIGSdb-Pasteur. LIN codes are inferred from the cgSTs, and are used to report sublineage (SL) and clonal group (CG) designations, see `this paper <https://doi.org/10.1093/molbev/msac135>`_ for details of the scheme and `this PLoS Biology article <https://doi.org/10.1371/journal.pbio.3003781>`_ for more information and examples on LIN codes as nomenclature for bacterial lineages.
 
+.. note::
+
+   This module is not included in the ``kpsc`` preset because it ~doubles the runtime per genome from ~30 seconds to 60 seconds. If you want to use it, you need to specify the ``kpsc_all`` preset.
 
 Outputs
 ++++++

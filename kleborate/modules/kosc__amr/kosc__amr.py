@@ -38,7 +38,7 @@ def get_headers():
     Define the headers for AMRFinderPlus results.
     """
     full_headers = [
-        'Aminoglycosides', 'Quinolones', 'Fosfomycin', 'Sulfonamides', 'Tetracyclines',
+        'Aminoglycosides', 'Quinolones', 'Fosfomycin', 'oqxAB', 'fosA', 'Sulfonamides', 'Tetracyclines',
         'Colistin', 'Phenicols', 'Macrolides', 'Rifamycin', 'Tigecycline',
         'Trimethoprim', 'Penicillins', 'Bla_acquired', 'Beta-lactamase inhibitor',
         'Carbapenems', 'ESBL', 'Other Classes',
@@ -92,7 +92,6 @@ def get_amrfinder_versions():
     if not (sw and db):
         raise RuntimeError(f"Could not parse AMRFinderPlus versions from:\n{out}")
     return sw.group(1), db.group(1)
-
 
 
 def categorize_class(class_name):
@@ -231,7 +230,8 @@ def parse_amrfinder_results(output, split_map=None):
 
         raw_class = result_dict.get('Class', 'Other Classes').strip()
         subclass_name = result_dict.get('Subclass', '').strip()
-        element_symbol = result_dict.get('Element symbol', '').strip()
+        base_symbol = result_dict.get('Element symbol', '').strip()
+        element_symbol = base_symbol
         subtype = result_dict.get('Subtype', '').strip().upper()
         identity = result_dict.get('% Identity to reference', '').strip()
         coverage = result_dict.get('% Coverage of reference', '').strip()
@@ -242,6 +242,22 @@ def parse_amrfinder_results(output, split_map=None):
                 element_symbol += '?'
             if identity and float(identity) < 100.0:
                 element_symbol += '*'
+
+        # add oqxA/oqxB and fosA hits directly to their columns
+        target_col = None
+        if base_symbol.startswith(('oqxA', 'oqxB')):
+            target_col = 'oqxAB'
+        elif base_symbol.startswith('fosA'):
+            target_col = 'fosA'
+
+        if target_col and target_col in results:
+            if results[target_col] == '-':
+                results[target_col] = element_symbol
+            else:
+                existing_genes = results[target_col].split(',')
+                if element_symbol not in existing_genes:
+                    results[target_col] += ',' + element_symbol
+            continue
 
         # Split class string by "/" to handle multi-class entries (e.g. AMINOGLYCOSIDE/QUINOLONE)
         class_parts = [part.strip() for part in raw_class.split('/') if part.strip()]
@@ -276,7 +292,7 @@ def parse_amrfinder_results(output, split_map=None):
                 categories.append(categorize_class(class_upper))
 
             for category in categories:
-                if category == 'Penicillins' and subtype != 'POINT':
+                if category == 'Penicillins' and subtype not in ('POINT', 'POINT_DISRUPT'):
                     category = 'Bla_acquired'
 
                 if category == 'Other Classes':
@@ -313,9 +329,25 @@ def get_results(assembly, ref_index, args, previous_results=None):
     raw_output = run_amrfinder(assembly, organism)
     if raw_output:
         results = parse_amrfinder_results(raw_output)
+
+        # Store raw output
+        results['amrfinder_raw_output'] = raw_output
+
         if not getattr(args, 'no_hamronization', False):
             # run_hamronize filters to Type == AMR internally
             strain_name = (previous_results or {}).get('strain')
             results['hamronization_output'] = run_hamronize(raw_output, assembly, strain_name)
         return results
     return {}
+    
+# def get_results(assembly, ref_index, args, previous_results=None):
+#     organism = "Klebsiella_oxytoca"
+#     raw_output = run_amrfinder(assembly, organism)
+#     if raw_output:
+#         results = parse_amrfinder_results(raw_output)
+#         if not getattr(args, 'no_hamronization', False):
+#             # run_hamronize filters to Type == AMR internally
+#             strain_name = (previous_results or {}).get('strain')
+#             results['hamronization_output'] = run_hamronize(raw_output, assembly, strain_name)
+#         return results
+#     return {}

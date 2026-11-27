@@ -29,7 +29,11 @@ These modules will be run if the ``enterobacterales__species``\   module confirm
 
    * - Klebsiella spallanzanii
 
+   * - Klebsiella mammaliorum 
 
+   * - Klebsiella Taxon 1
+
+   * - Klebsiella Taxon 2
 
 MLST
 ---------
@@ -78,17 +82,6 @@ Output of the KoSC MLST module is the following columns:
 * Kleborate makes an effort to report the closest matching ST if a precise match is not found.
 * Imprecise allele matches are indicated with a ``*``.
 * Imprecise ST calls are indicated with ``-nLV``\ , where n indicates the number of loci that disagree with the ST reported. So ``258-1LV`` indicates a single-locus variant (SLV) of ST258, i.e. 6/7 loci match ST258.
-
-
-Virulence typing
----------------------
-Genomes identified as belonging to the *K. oxytoca* species complex are subjected to typing for yersiniabactin, colibactin, aerobactin, salmochelin and rmp loci, using the following modules:
-
-.. code-block:: Python
-
-   -m klebsiella__ybst, klebsiella__cbst, klebsiella__abst, klebsiella__smst, klebsiella__rmst
-
-These modules were primarily designed for typing of *K. pneumoniae* species complex, and the databases are populated from variation detected in KpSC genomes (see details on the KpSC modules page :ref:`here <kpsc_virulence>`). However they can appear in KoSC genomes and so typing is included in the KoSC preset. A more focused database capturing variation across KoSC is planned.
 
 
 .. _kosc__kaptive:
