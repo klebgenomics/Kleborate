@@ -372,7 +372,7 @@ def get_presets():
         'check': [('general__species', 'is_ko_complex')],
         'pass': [
             'general__contig_stats',
-            'kosc__mlst', 'klebsiella__ybst', 'klebsiella__cbst', 'klebsiella__abst', 'klebsiella__smst', 'kosc__kaptive', 'kosc__amr'
+            'kosc__mlst', 'kosc__kaptive', 'kosc__amr'
         ]
     }
 

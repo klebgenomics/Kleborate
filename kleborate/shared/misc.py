@@ -232,7 +232,7 @@ def get_klebsiella_typing_spec():
             "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
             "genotyping_database_name": "pubmlst_klebsiella_seqdef",
             "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S",
+            "genotyping_schema_name": "scgMLST629_S scgST",
             "genotyping_software_name": "MiST",
             "genotyping_software_version": get_tool_version(['mist', '--version'])
         },
@@ -242,7 +242,7 @@ def get_klebsiella_typing_spec():
             "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
             "genotyping_database_name": "pubmlst_klebsiella_seqdef",
             "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S",
+            "genotyping_schema_name": "scgMLST629_S LIN code",
             "genotyping_software_name": "MiST",
             "genotyping_software_version": get_tool_version(['mist', '--version'])
         },
@@ -252,7 +252,7 @@ def get_klebsiella_typing_spec():
             "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
             "genotyping_database_name": "pubmlst_klebsiella_seqdef",
             "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S",
+            "genotyping_schema_name": "scgMLST629_S Sublineage",
             "genotyping_software_name": "MiST",
             "genotyping_software_version": get_tool_version(['mist', '--version'])
         },
@@ -262,7 +262,7 @@ def get_klebsiella_typing_spec():
             "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
             "genotyping_database_name": "pubmlst_klebsiella_seqdef",
             "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S",
+            "genotyping_schema_name": "scgMLST629_S Clonal group",
             "genotyping_software_name": "MiST",
             "genotyping_software_version": get_tool_version(['mist', '--version'])
         }
