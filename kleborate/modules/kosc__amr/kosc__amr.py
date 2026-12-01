@@ -242,12 +242,19 @@ def parse_amrfinder_results(output, split_map=None):
             if identity and float(identity) < 100.0:
                 element_symbol += '*'
 
-        # add oqxA/oqxB and fosA hits directly to their columns
         target_col = None
-        if base_symbol.startswith(('oqxA', 'oqxB')):
-            target_col = 'oqxAB'
-        elif base_symbol.startswith('fosA'):
-            target_col = 'fosA'
+        
+        # add oqxA/oqxB and fosA hits directly to their columns
+#        if base_symbol.startswith(('oqxA', 'oqxB')):
+#            target_col = 'oqxAB'
+#        elif base_symbol.startswith('fosA'):
+#            target_col = 'fosA'
+
+        # add OXY hits directly to its own column
+        if base_symbol.startswith(('blaOXY_')):
+            target_col = 'OXY_mutations'
+        elif base_symbol.startswith('blaOXY'):
+            target_col = 'Bla_chr'
 
         if target_col and target_col in results:
             if results[target_col] == '-':
