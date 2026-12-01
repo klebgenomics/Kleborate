@@ -130,7 +130,6 @@ def run_amrfinder(input_fasta, organism):
         "amrfinder",
         "-n", input_fasta,
         "-O", organism,
-        "--plus",
         "-q"
     ]
     try:
