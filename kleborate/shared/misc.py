@@ -113,7 +113,7 @@ def get_tool_version(cmd):
 
 @functools.lru_cache(maxsize=1)
 def get_own_version():
-    """
+    """ 
     Returns Kleborate's version
     """
     pyproject = pathlib.Path(__file__).parents[1] / 'pyproject.toml'
@@ -169,11 +169,33 @@ def get_cgmlst_db_version():
     )
 
 
-@functools.lru_cache(maxsize=1)
-def get_klebsiella_typing_spec():
-    kleborate_version = get_own_version()
 
-    return {
+@functools.lru_cache(maxsize=2)
+def get_klebsiella_typing_spec(complex_type="pneumo"):
+    kleborate_version = get_own_version()
+    kaptive_version = get_tool_version(['kaptive', '--version'])
+
+    configs = {
+        "pneumo": {
+            "taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
+            "mlst_db": "pubmlst_klebsiella_seqdef",
+            "include_mist": True,
+        },
+        "oxytoca": {
+            "taxon": "Klebsiella oxytoca species complex [NCBITaxon:571]",
+            "mlst_db": "pubmlst_koxytoca_seqdef",
+            "include_mist": False,
+        },
+    }
+
+    if complex_type not in configs:
+        raise ValueError(f"Unsupported Klebsiella complex_type: {complex_type}")
+
+    cfg = configs[complex_type]
+    taxon = cfg["taxon"]
+    mlst_db = cfg["mlst_db"]
+
+    spec = {
         "species": {
             "genotyping_method": "In silico species detection",
             "genotyping_schema_taxon": "Enterobacterales [NCBITaxon:91347]",
@@ -181,92 +203,73 @@ def get_klebsiella_typing_spec():
             "genotyping_database_version": kleborate_version,
             "genotyping_schema_name": "enterobacterales__species",
             "genotyping_software_name": "Kleborate",
-            "genotyping_software_version": kleborate_version
+            "genotyping_software_version": kleborate_version,
         },
-
         "ST": {
             "genotyping_method": "MLST",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
-            "genotyping_database_version": "2024-12-31",
-            "genotyping_schema_name": "MLST",
-            "genotyping_software_name": "Kleborate",
-            "genotyping_software_version": kleborate_version
-        },
-
-        "subspecies": {
-            "genotyping_method": "In silico subspecies detection",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
+            "genotyping_schema_taxon": taxon,
+            "genotyping_database_name": mlst_db,
             "genotyping_database_version": "2024-12-31",
             "genotyping_schema_name": "MLST",
             "genotyping_software_name": "Kleborate",
             "genotyping_software_version": kleborate_version,
-            "genotyping_details": "subspecies call based on MLST"
         },
-
+        "subspecies": {
+            "genotyping_method": "In silico subspecies detection",
+            "genotyping_schema_taxon": taxon,
+            "genotyping_database_name": mlst_db,
+            "genotyping_database_version": "2024-12-31",
+            "genotyping_schema_name": "MLST",
+            "genotyping_software_name": "Kleborate",
+            "genotyping_software_version": kleborate_version,
+            "genotyping_details": "subspecies call based on MLST",
+        },
         "K_locus": {
             "genotyping_method": "In silico serotyping",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
+            "genotyping_schema_taxon": taxon,
             "genotyping_database_name": "",
             "genotyping_database_version": "",
             "genotyping_schema_name": "-",
             "genotyping_software_name": "Kaptive",
-            "genotyping_software_version": get_tool_version(['kaptive', '--version']),
-            "genotype_predicted_phenotype": "K_type"
+            "genotyping_software_version": kaptive_version,
+            "genotype_predicted_phenotype": "K_type",
         },
-
         "O_locus": {
             "genotyping_method": "In silico serotyping",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
+            "genotyping_schema_taxon": taxon,
             "genotyping_database_name": "",
             "genotyping_database_version": "",
             "genotyping_schema_name": "-",
             "genotyping_software_name": "Kaptive",
-            "genotyping_software_version": get_tool_version(['kaptive', '--version']),
-            "genotype_predicted_phenotype": "O_type"
+            "genotyping_software_version": kaptive_version,
+            "genotype_predicted_phenotype": "O_type",
         },
-
-        "cgST": {
-            "genotyping_method": "cgMLST",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
-            "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S scgST",
-            "genotyping_software_name": "MiST",
-            "genotyping_software_version": get_tool_version(['mist', '--version'])
-        },
-
-        "LIN code": {
-            "genotyping_method": "LIN code",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
-            "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S LIN code",
-            "genotyping_software_name": "MiST",
-            "genotyping_software_version": get_tool_version(['mist', '--version'])
-        },
-
-        "Sublineage": {
-            "genotyping_method": "LIN code",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
-            "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S Sublineage",
-            "genotyping_software_name": "MiST",
-            "genotyping_software_version": get_tool_version(['mist', '--version'])
-        },
-
-        "Clonal group": {
-            "genotyping_method": "LIN code",
-            "genotyping_schema_taxon": "Klebsiella pneumoniae species complex [NCBITaxon:3390273]",
-            "genotyping_database_name": "pubmlst_klebsiella_seqdef",
-            "genotyping_database_version": get_cgmlst_db_version(),
-            "genotyping_schema_name": "scgMLST629_S Clonal group",
-            "genotyping_software_name": "MiST",
-            "genotyping_software_version": get_tool_version(['mist', '--version'])
-        }
     }
+
+    if cfg["include_mist"]:
+        cgmlst_db_version = get_cgmlst_db_version()
+        mist_version = get_tool_version(['mist', '--version'])
+
+        mist_schemas = {
+            "cgST": ("cgMLST", "scgMLST629_S scgST"),
+            "LIN code": ("LIN code", "scgMLST629_S LIN code"),
+            "Sublineage": ("LIN code", "scgMLST629_S Sublineage"),
+            "Clonal group": ("LIN code", "scgMLST629_S Clonal group"),
+        }
+
+        for key, (method, schema_name) in mist_schemas.items():
+            spec[key] = {
+                "genotyping_method": method,
+                "genotyping_schema_taxon": taxon,
+                "genotyping_database_name": mlst_db,
+                "genotyping_database_version": cgmlst_db_version,
+                "genotyping_schema_name": schema_name,
+                "genotyping_software_name": "MiST",
+                "genotyping_software_version": mist_version,
+            }
+
+    return spec
+
 
 
 # HaRmronization headers

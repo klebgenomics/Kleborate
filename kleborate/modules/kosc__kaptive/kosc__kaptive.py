@@ -35,12 +35,13 @@ def prerequisite_modules():
 def get_headers():
     full_headers = [
         'K_locus', 'K_type', 'K_locus_confidence', 'K_locus_problems', 'K_locus_identity',
-        'K_Missing_expected_genes','K_Truncated genes, details','K_Extra genes, details',
+        'K_Missing_expected_genes','K_Database_name', 'K_Database_version','K_Truncated genes, details','K_Extra genes, details',
         'O_locus', 'O_type', 'O_locus_confidence', 'O_locus_problems', 
-        'O_locus_identity', 'O_Missing_expected_genes','O_Truncated genes, details','O_Extra genes, details', 'Kaptive version'
+        'O_locus_identity', 'O_Missing_expected_genes','O_Database_name', 'O_Database_version', 'O_Truncated genes, details','O_Extra genes, details', 'Kaptive version'
     ]
     stdout_headers = []
     return full_headers, stdout_headers
+
 
 
 def add_cli_options(parser):
@@ -51,6 +52,7 @@ def add_cli_options(parser):
     group.add_argument('--kosc-o-db', type=str, default='kosc_o', metavar='',
                        help="Kaptive database for O-locus typing (default: kosc_o)")
     return group
+
 
 
 def load_or_install_db(db_input):
@@ -77,8 +79,10 @@ def check_cli_options(args):
     args.o_typer = Serotyper(args.o_db)
 
 
+
 def check_external_programs():
     return []
+
 
 
 def extract_fields(prefix, result, full_headers):
@@ -94,6 +98,8 @@ def extract_fields(prefix, result, full_headers):
     fields[f'{prefix}_locus_problems'] = result.problems.to_symbols().decode('utf-8')
     fields[f'{prefix}_locus_identity'] = '%.2f%%' % result.percent_identity
     fields[f'{prefix}_Missing_expected_genes'] = ';'.join(result.missing_expected_genes)
+    fields[f'{prefix}_Database_name'] = result.database_name
+    fields[f'{prefix}_Database_version'] = result.database_version
     fields[f'{prefix}_Truncated genes, details'] = row.Truncated_genes_details.decode('utf-8')
     fields[f'{prefix}_Extra genes, details'] = row.Extra_genes_details.decode('utf-8')
     fields['Kaptive version'] = result.kaptive_version
@@ -104,6 +110,7 @@ def extract_fields(prefix, result, full_headers):
             sys.exit(f'Error: results contained a value ({h}) that is not covered by the full headers')
 
     return fields
+
 
 
 def get_results(assembly, ref_index, args, previous_results):

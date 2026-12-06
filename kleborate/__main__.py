@@ -70,7 +70,7 @@ def parse_arguments(args, all_module_names, modules):
 
     # OPT-IN parameter: Disabled by default
     io_args.add_argument('--save_raw_amrfinder', action='store_true', default=False,
-                         help='Enable generation of the E. coli raw AMRFinderPlus output table (default: %(default)s)')
+                         help='Enable generation of the raw AMRFinderPlus output table (default: %(default)s)')
 
 
     perf_args = parser.add_argument_group('Performance')
@@ -147,8 +147,11 @@ def main():
                 out_files_suffixes.append('klebsiella_oxytoca_complex_hAMRonization_output.txt')
             if 'escherichia__amr' in selected_mods:
                 out_files_suffixes.append('escherichia_hAMRonization_output.txt')
-        if 'escherichia__amr' in selected_mods and getattr(args, 'save_raw_amrfinder', False):
-            out_files_suffixes.append('escherichia_amrfinder_output.txt')
+        if getattr(args, 'save_raw_amrfinder', False):
+            if 'kosc__amr' in selected_mods:
+                out_files_suffixes.append('klebsiella_oxytoca_complex_amrfinder_output.txt')
+            if 'escherichia__amr' in selected_mods:
+                out_files_suffixes.append('escherichia_amrfinder_output.txt')
     else:
         out_files_suffixes = [
             'klebsiella_pneumo_complex_output.txt',
@@ -162,9 +165,15 @@ def main():
                 'escherichia_hAMRonization_output.txt'
             ])
         if not args.no_genotype_spec:
-            out_files_suffixes.append('klebsiella_pneumo_complex_genotype_spec.txt')
+            out_files_suffixes.extend([
+                'klebsiella_pneumo_complex_genotype_spec.txt',
+                'klebsiella_oxytoca_complex_genotype_spec.txt'
+            ])
         if getattr(args, 'save_raw_amrfinder', False):
-            out_files_suffixes.append('escherichia_amrfinder_output.txt')
+            out_files_suffixes.extend([
+                'klebsiella_oxytoca_complex_amrfinder_output.txt',
+                'escherichia_amrfinder_output.txt'
+            ])
 
     if not args.resume:
         for suffix in out_files_suffixes:
@@ -245,6 +254,11 @@ def main():
                     if ham_output:
                         harmonization_file = os.path.join(args.outdir, 'escherichia_hAMRonization_output.txt')
                         output_hamronization_results(harmonization_file, ham_output)
+                if 'kosc__amr' in selected_modules and getattr(args, 'save_raw_amrfinder', False) and pass_check:
+                    raw_amr = results.get('kosc__amr__amrfinder_raw_output', '')
+                    if raw_amr:
+                        raw_amr_file = os.path.join(args.outdir, 'klebsiella_oxytoca_complex_amrfinder_output.txt')
+                        output_amrfinder_raw_results(raw_amr_file, raw_amr, results.get('strain', assembly))
                 if 'escherichia__amr' in selected_modules and getattr(args, 'save_raw_amrfinder', False) and pass_check:
                     raw_amr = results.get('escherichia__amr__amrfinder_raw_output', '')
                     if raw_amr:
@@ -289,6 +303,16 @@ def main():
                                 harmonization_file = os.path.join(args.outdir, 'klebsiella_oxytoca_complex_hAMRonization_output.txt')
                                 output_hamronization_results(harmonization_file, ham_output)
 
+                        if not args.no_genotype_spec and pass_check:
+                            genotype_spec_file = os.path.join(args.outdir, 'klebsiella_oxytoca_complex_genotype_spec.txt')
+                            output_klebsiella_oxytoca_complex_typingspec(genotype_spec_file, results)
+
+                        if getattr(args, 'save_raw_amrfinder', False) and pass_check:
+                            raw_amr = results.get('kosc__amr__amrfinder_raw_output', '')
+                            if raw_amr:
+                                raw_amr_file = os.path.join(args.outdir, 'klebsiella_oxytoca_complex_amrfinder_output.txt')
+                                output_amrfinder_raw_results(raw_amr_file, raw_amr, results.get('strain', assembly))
+
                     elif species and is_escherichia({'species': species}):
                         outfile_suffix = 'escherichia_output.txt'
                         if not args.no_hamronization and pass_check:
@@ -311,7 +335,8 @@ def main():
                     selective_headers = [
                         header for header in full_headers
                         if (not header.startswith('kpsc__amr') or header.split('__')[-1] in res_headers) and
-                           (not header.startswith('kpsc__kaptive') or header.split('__')[-1] not in kaptive_spec_headers)
+                           (not header.startswith('kpsc__kaptive') or header.split('__')[-1] not in kaptive_spec_headers) and
+                           (not header.startswith('kosc__kaptive') or header.split('__')[-1] not in kaptive_spec_headers)
                     ]
                     filtered_results = {header: results.get(header, 'Not Tested') for header in selective_headers}
                     output_results(selective_headers, stdout_headers, output_file, filtered_results, args.trim_headers)
@@ -335,6 +360,7 @@ def main():
             os._exit(130)
     else:
         executor.shutdown(wait=True)
+
 
 
 
@@ -903,9 +929,10 @@ def output_results(full_headers, stdout_headers, outfile, results, trim_headers=
 
 
 
-def output_klebsiella_pneumo_complex_typingspec(outfile, results, typing_spec=None):
+def output_klebsiella_typingspec(outfile, results, typing_spec=None, complex_type="pneumo"):
     if typing_spec is None:
-        typing_spec = get_klebsiella_typing_spec()
+        typing_spec = get_klebsiella_typing_spec(complex_type)
+
 
     sample = results.get("strain", "")
     
@@ -1013,7 +1040,15 @@ def output_klebsiella_pneumo_complex_typingspec(outfile, results, typing_spec=No
                     line = "\t".join(str(row.get(col, "")) for col in header)
                     o.write(line + "\n")
 
-                    
+
+def output_klebsiella_pneumo_complex_typingspec(outfile, results, typing_spec=None):
+    output_klebsiella_typingspec(outfile, results, typing_spec=typing_spec, complex_type="pneumo")
+
+
+def output_klebsiella_oxytoca_complex_typingspec(outfile, results, typing_spec=None):
+    output_klebsiella_typingspec(outfile, results, typing_spec=typing_spec, complex_type="oxytoca")
+
+
 
 def paper_refs():
     """
