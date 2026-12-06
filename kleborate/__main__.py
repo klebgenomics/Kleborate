@@ -192,7 +192,7 @@ def main():
 
                         if not check_function(module_results):
                             pass_check = False
-                            print(f"Assembly {assembly} failed in check {check}.")
+                            print(f"Assembly {assembly} failed in check {check}.", file=sys.stderr)
                             break
                     except Exception as e:
                         print(f"Error encountered while processing {assembly} with {module}: {e}.")
