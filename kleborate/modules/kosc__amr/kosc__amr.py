@@ -38,10 +38,11 @@ def get_headers():
     Define the headers for AMRFinderPlus results.
     """
     full_headers = [
-        'Aminoglycosides', 'Quinolones', 'Fosfomycin', 'oqxAB', 'fosA', 'Sulfonamides', 'Tetracyclines',
-        'Colistin', 'Phenicols', 'Macrolides', 'Rifamycin', 'Tigecycline',
-        'Trimethoprim', 'Penicillins', 'Bla_acquired', 'Beta-lactamase inhibitor',
-        'Carbapenems', 'ESBL', 'Other Classes',
+        'Aminoglycosides', 'Colistin', 'Fosfomycin', 'Macrolides', 'Phenicols',
+        'Quinolones', 'Quinolones_mut', 'Rifamycin', 'Sulfonamides', 'Tetracyclines',
+        'Tigecycline', 'Trimethoprim',
+        'Bla_chr', 'OXY_mutations', 'Bla_acquired', 'Bla_ESBL_acquired',
+        'Bla_Carb', 'Bla_inhibitor', 'Other Classes',
     ]
     stdout_headers = []
     return full_headers, stdout_headers
@@ -94,6 +95,29 @@ def get_amrfinder_versions():
     return sw.group(1), db.group(1)
 
 
+def format_hgvs(symbol):
+    """
+    Convert AMRFinderPlus point mutation symbols to HGVS nomenclature.
+    """
+    if '_' not in symbol:
+        return symbol
+
+    gene, mut = symbol.rsplit('_', 1)
+
+    nuc_match = re.match(r'^([ACGT])-?(\d+)([ACGT])$', mut, re.IGNORECASE)
+    if nuc_match:
+        ref, pos, alt = nuc_match.groups()
+        return f"{gene}:c.{pos}{ref.upper()}>{alt.upper()}"
+
+    prot_match = re.match(r'^([A-Za-z*]+)(\d+)([A-Za-z*]+)$', mut)
+    if prot_match:
+        ref, pos, alt = prot_match.groups()
+        return f"{gene}:p.{ref}{pos}{alt}"
+
+    return symbol
+
+
+
 def categorize_class(class_name):
     """
     Categorize the AMR determinants into classes.
@@ -102,9 +126,9 @@ def categorize_class(class_name):
     class_name = class_name.strip().upper()
     class_map = {
         'AMINOGLYCOSIDE': 'Aminoglycosides',
-        'BETA-LACTAM': 'Penicillins',
-        'CARBAPENEM': 'Carbapenems',
-        'CEPHALOSPORIN': 'ESBL',
+        'BETA-LACTAM': 'Bla_acquired',
+        'CARBAPENEM': 'Bla_Carb',
+        'CEPHALOSPORIN': 'Bla_ESBL_acquired',
         'MACROLIDE': 'Macrolides',
         'PHENICOL': 'Phenicols',
         'QUINOLONE': 'Quinolones',
@@ -115,9 +139,9 @@ def categorize_class(class_name):
         'TRIMETHOPRIM': 'Trimethoprim',
         'RIFAMYCIN': 'Rifamycin',
         'COLISTIN': 'Colistin',
-        'CEPHALOTHIN': 'Penicillins',
+        'CEPHALOTHIN': 'Bla_chr',
         'FOSFOMYCIN': 'Fosfomycin',
-        'INHIBITOR': 'Beta-lactamase inhibitor',
+        'INHIBITOR': 'Bla_inhibitor',
     }
     return class_map.get(class_name, 'Other Classes')
 
@@ -138,6 +162,7 @@ def run_amrfinder(input_fasta, organism):
     except subprocess.CalledProcessError as e:
         print(f"Error occurred running AMRFinderPlus: {e}")
         return None
+
 
 
 def filter_amr_only(raw_amrfinder_output):
@@ -162,6 +187,7 @@ def filter_amr_only(raw_amrfinder_output):
     if len(kept) == 1:
         return ""
     return "\n".join(kept) + "\n"
+
 
 
 def run_hamronize(raw_amrfinder_output, input_fasta_path, input_name=None):
@@ -209,6 +235,7 @@ def run_hamronize(raw_amrfinder_output, input_fasta_path, input_name=None):
                 os.remove(p)
 
 
+
 def parse_amrfinder_results(output, split_map=None):
     full_headers, _ = get_headers()
     results = {header: '-' for header in full_headers if header != 'Other Classes'}
@@ -230,10 +257,16 @@ def parse_amrfinder_results(output, split_map=None):
         raw_class = result_dict.get('Class', 'Other Classes').strip()
         subclass_name = result_dict.get('Subclass', '').strip()
         base_symbol = result_dict.get('Element symbol', '').strip()
-        element_symbol = base_symbol
         subtype = result_dict.get('Subtype', '').strip().upper()
         identity = result_dict.get('% Identity to reference', '').strip()
         coverage = result_dict.get('% Coverage of reference', '').strip()
+
+        # Skip fosA and oqxA/oqxB
+        if base_symbol.startswith(('oqxA', 'oqxB', 'fosA')):
+            continue
+
+        is_point = subtype.startswith('POINT')
+        element_symbol = format_hgvs(base_symbol) if is_point else base_symbol
 
         # annotate genes based on identity and coverage thresholds
         if subtype == 'AMR':
@@ -242,27 +275,16 @@ def parse_amrfinder_results(output, split_map=None):
             if identity and float(identity) < 100.0:
                 element_symbol += '*'
 
-        target_col = None
-        
-        # add oqxA/oqxB and fosA hits directly to their columns
-#        if base_symbol.startswith(('oqxA', 'oqxB')):
-#            target_col = 'oqxAB'
-#        elif base_symbol.startswith('fosA'):
-#            target_col = 'fosA'
-
-        # add OXY hits directly to its own column
-        if base_symbol.startswith(('blaOXY_')):
-            target_col = 'OXY_mutations'
-        elif base_symbol.startswith('blaOXY'):
-            target_col = 'Bla_chr'
-
-        if target_col and target_col in results:
-            if results[target_col] == '-':
-                results[target_col] = element_symbol
-            else:
-                existing_genes = results[target_col].split(',')
-                if element_symbol not in existing_genes:
-                    results[target_col] += ',' + element_symbol
+        # add blaOXY hits directly to their columns
+        if base_symbol.startswith('blaOXY'):
+            target_col = 'OXY_mutations' if is_point else 'Bla_chr'
+            if target_col in results:
+                if results[target_col] == '-':
+                    results[target_col] = element_symbol
+                else:
+                    existing_genes = results[target_col].split(',')
+                    if element_symbol not in existing_genes:
+                        results[target_col] += ',' + element_symbol
             continue
 
         # Split class string by "/" to handle multi-class entries (e.g. AMINOGLYCOSIDE/QUINOLONE)
@@ -273,33 +295,33 @@ def parse_amrfinder_results(output, split_map=None):
             categories = []
             if class_upper == 'BETA-LACTAM':
                 subclass_map = {
-                    'BETA-LACTAM': 'Penicillins',
-                    'CARBAPENEM': 'Carbapenems',
-                    'CEPHALOSPORIN': 'ESBL',
-                    'TANIBORBACTAM': 'Beta-lactamase inhibitor',
-                    'AMOXICILLIN-CLAVULANIC ACID': 'Beta-lactamase inhibitor',
-                    'PIPERACILLIN-TAZOBACTAM': 'Beta-lactamase inhibitor',
-                    'TICARCILLIN-CLAVULANIC ACID': 'Beta-lactamase inhibitor',
-                    'SULBACTAM-DURLOBACTAM': 'Beta-lactamase inhibitor',
-                    'CEFTAZIDIME-AVIBACTAM': 'Beta-lactamase inhibitor',
-                    'TAZOBACTAM': 'Beta-lactamase inhibitor'
+                    'BETA-LACTAM': 'Bla_acquired',
+                    'CARBAPENEM': 'Bla_Carb',
+                    'CEPHALOSPORIN': 'Bla_ESBL_acquired',
+                    'TANIBORBACTAM': 'Bla_inhibitor',
+                    'AMOXICILLIN-CLAVULANIC ACID': 'Bla_inhibitor',
+                    'PIPERACILLIN-TAZOBACTAM': 'Bla_inhibitor',
+                    'TICARCILLIN-CLAVULANIC ACID': 'Bla_inhibitor',
+                    'SULBACTAM-DURLOBACTAM': 'Bla_inhibitor',
+                    'CEFTAZIDIME-AVIBACTAM': 'Bla_inhibitor',
+                    'TAZOBACTAM': 'Bla_inhibitor',
+                    'BETA-LACTAMASE INHIBITOR': 'Bla_inhibitor'
                 }
 
                 subclass_parts = [part.strip().upper() for part in subclass_name.split('/') if part.strip()]
                 for sc in subclass_parts:
-                    if sc in subclass_map:
-                        cat = subclass_map[sc]
-                        if cat not in categories:
-                            categories.append(cat)
+                    cat = subclass_map.get(sc, 'Bla_acquired')
+                    if cat not in categories:
+                        categories.append(cat)
 
                 if not categories:
-                    categories.append('Penicillins')
+                    categories.append('Bla_acquired')
             else:
                 categories.append(categorize_class(class_upper))
 
             for category in categories:
-                if category == 'Penicillins' and subtype not in ('POINT', 'POINT_DISRUPT'):
-                    category = 'Bla_acquired'
+                if category == 'Quinolones' and is_point:
+                    category = 'Quinolones_mut'
 
                 if category == 'Other Classes':
                     results['Other Classes'].append((class_part.title(), element_symbol))
@@ -330,6 +352,8 @@ def parse_amrfinder_results(output, split_map=None):
     return results
 
 
+
+
 def get_results(assembly, ref_index, args, previous_results=None):
     organism = "Klebsiella_oxytoca"
     raw_output = run_amrfinder(assembly, organism)
@@ -345,15 +369,3 @@ def get_results(assembly, ref_index, args, previous_results=None):
             results['hamronization_output'] = run_hamronize(raw_output, assembly, strain_name)
         return results
     return {}
-    
-# def get_results(assembly, ref_index, args, previous_results=None):
-#     organism = "Klebsiella_oxytoca"
-#     raw_output = run_amrfinder(assembly, organism)
-#     if raw_output:
-#         results = parse_amrfinder_results(raw_output)
-#         if not getattr(args, 'no_hamronization', False):
-#             # run_hamronize filters to Type == AMR internally
-#             strain_name = (previous_results or {}).get('strain')
-#             results['hamronization_output'] = run_hamronize(raw_output, assembly, strain_name)
-#         return results
-#     return {}

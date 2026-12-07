@@ -188,7 +188,7 @@ def get_results(assembly, ref_index, args, previous_results):
             if "reduced expression" in promoter_polyT: promoter_anns.append("reduced")
             elif "untypeable" in promoter_polyT: promoter_anns.append("untypeable promoter")
         if promoter_argR != "-" and "ARG-box lost" in promoter_argR:
-            promoter_anns.append("ARG box lost")
+            promoter_anns.append("ARG-box lost")
         
         if promoter_anns:
             annotation_groups.append(f"({', '.join(promoter_anns)})")

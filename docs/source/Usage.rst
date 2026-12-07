@@ -92,6 +92,10 @@ Output files printed to ``outdir/`` are tab-delimited (.txt) files, named in the
 
     klebsiella_oxytoca_complex_hAMRonization_output.txt - AMRfinderPlus hamronization report 
 
+    klebsiella_oxytoca_complex_genotype_spec.txt – Genotype results formatted according to the PHA4GE genotype specification format
+
+    klebsiella_oxytoca_complex_amrfinder_output.txt - raw AMRfinderPlus report switched on using ``--save_raw_amrfinder`` option
+
 
 Output files Escherichia
 --------------------------
