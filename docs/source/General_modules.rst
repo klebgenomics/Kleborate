@@ -8,7 +8,7 @@ General modules
 Species detection
 -----------------
 
-``-m enterobacterales__species``
+``-m general__species``
 
 
 This module will attempt to identify the species of each input assembly. It does this by comparing the assembly using `Mash <https://mash.readthedocs.io/>`_ to a curated set of *Klebsiella* and other *Enterobacteriaceae* assemblies from NCBI, and reporting the species of the closest match (see details in `this paper <https://doi.org/10.1038/s41467-021-24448-3>`_). 
@@ -16,11 +16,11 @@ This module will attempt to identify the species of each input assembly. It does
 Parameters
 ++++++++++++++++++
 
-``--enterobacterales__species_strong``
+``--general__species_strong``
 
 Mash distance threshold for a strong species match (default: 0.02)
 
-``--enterobacterales__species_weak``
+``--general__species_weak``
 
 Mash distance threshold for a weak species match (default: 0.04)
 

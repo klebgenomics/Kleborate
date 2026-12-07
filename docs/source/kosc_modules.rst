@@ -182,19 +182,19 @@ Used to screen for point mutations in species-specific resistance markers (defau
 Number of threads to use for alignment.
 
 
-Kleborate assigns the detected AMR determinants to output columns according to their AMRFinderPlus class, subclass and, where applicable, subtype:
+Kleborate assigns detected AMR determinants to output columns according to their AMRFinderPlus class, subclass and, where applicable, subtype:
 
-* Beta-lactam resistance determinants are further classified using the AMRFinderPlus ``Subclass`` field. Determinants associated with carbapenem resistance, extended-spectrum beta-lactamases (ESBLs) and beta-lactamase inhibitors are assigned to the ``Bla_Carb``, ``Bla_ESBL_acquired`` and ``Bla_inhibitor`` columns, respectively. Other beta-lactam determinants are assigned to ``Bla_acquired``, while ``CEPHALOTHIN`` determinants are reported in ``Bla_chr``.
+* Beta-lactam resistance determinants are further classified using the AMRFinderPlus ``Subclass`` field. Determinants associated with carbapenem resistance, extended-spectrum beta-lactamases (ESBLs) and beta-lactamase inhibitors are assigned to the ``Bla_Carb``, ``Bla_ESBL_acquired`` and ``Bla_inhibitor`` columns, respectively. Other beta-lactam determinants are assigned to ``Bla_acquired``.
 
-* The ``blaOXY`` point mutations are assigned to the ``OXY_mutations`` column, whereas other ``blaOXY`` alleles are reported in ``Bla_chr``.
+* *bla*OXY core genes, which confer intrinsic resistance to penicillins, are reported in the ``Bla_chr`` column to distinguish the chromosomal beta-lactamase from acquired beta-lactamases. Mutations in the *bla*OXY promoter that can increase gene expression and have been associated with resistance to third-generation cephalosporins are reported separately in the ``OXY_mutations`` column. 
 
-* Quinolone resistance determinants are separated according to their subtype. Point mutations are assigned to ``Quinolones_mut``, while other quinolone determinants are reported in ``Quinolones``. 
+* Quinolone resistance determinants are separated according to their subtype. Point mutations are assigned to ``Quinolones_mut``, while other quinolone alleles are reported in ``Quinolones``. 
 
-* Determinants with element symbols beginning with ``fosA``, ``oqxA`` or ``oqxB`` are excluded from the  Kleborate output.
+* The core genes *oqxAB* and *fosA*, which are present in most *Ko*SC species and are not considered clinically relevant, are excluded from the main Kleborate output. 
 
-* Other AMR determinants including EFFLUX, are grouped under ``Other Classes``.
+* Other AMR determinants, including EFFLUX classes, are grouped under ``Other Classes``.
 
-Gene symbols are annotated with ``?`` when reference coverage is below 100% and ``*`` when sequence identity is below 100%
+Gene symbols are annotated with ``?`` when reference coverage is below 100% and ``*`` when sequence identity is below 100%.
 
 
 Mapping of AMRFinderPlus classes and subclasses to Kleborate columns
@@ -203,68 +203,134 @@ Mapping of AMRFinderPlus classes and subclasses to Kleborate columns
 .. list-table::
    :header-rows: 0
 
-   * - **Column name**
-     - **Markers assigned as NCBI class/subclass**
-
-   * - ``Aminoglycosides``
-     - AMINOGLYCOSIDE
-
-   * - ``Colistin``
-     - COLISTIN
-
-   * - ``Fosfomycin``
-     - FOSFOMYCIN (excluding markers whose element symbols start with ``fosA``)
-
-   * - ``Macrolides``
-     - MACROLIDE
-
-   * - ``Phenicols``
-     - PHENICOL
-
-   * - ``Quinolones``
-     - QUINOLONE, FLUOROQUINOLONE (excluding point mutations)
-
-   * - ``Quinolones_mut``
-     - QUINOLONE, FLUOROQUINOLONE (subtype POINT or POINT_DISRUPT)
-
-   * - ``Rifamycin``
-     - RIFAMYCIN
-
-   * - ``Sulfonamides``
-     - SULFONAMIDE
-
-   * - ``Tetracyclines``
-     - TETRACYCLINE
-
-   * - ``Tigecycline``
-     - TIGECYCLINE
-
-   * - ``Trimethoprim``
-     - TRIMETHOPRIM
-
-   * - ``Bla_chr``
-     - CEPHALOTHIN; non-point ``blaOXY`` detections
-
-   * - ``OXY_mutations``
-     - ``blaOXY`` point mutations (subtype POINT or POINT_DISRUPT)
-
-   * - ``Bla_acquired``
-     - BETA-LACTAM with subclass BETA-LACTAM or any other unmapped subclass
-
-   * - ``Bla_ESBL_acquired``
-     - BETA-LACTAM with subclass CEPHALOSPORIN
-
-   * - ``Bla_Carb``
-     - BETA-LACTAM with subclass CARBAPENEM
-
-   * - ``Bla_inhibitor``
-     - BETA-LACTAM with subclass TANIBORBACTAM, AMOXICILLIN-CLAVULANIC ACID, PIPERACILLIN-TAZOBACTAM, TICARCILLIN-CLAVULANIC ACID, SULBACTAM-DURLOBACTAM, CEFTAZIDIME-AVIBACTAM, TAZOBACTAM or BETA-LACTAMASE INHIBITOR
-
-   * - ``Other Classes``
-     - Any other AMR class not explicitly mapped to the output columns above.
-
-   * - ``Excluded from output``
-     - Markers with element symbols starting with ``fosA``, ``oqxA`` or ``oqxB``.
+   * - **AMRFinderPlus Class**
+     - **AMRFinderPlus Subclass**
+     - **Other logic / condition**
+     - **Kleborate output column**
+   * - AMINOGLYCOSIDE
+     - —
+     - —
+     - Aminoglycosides
+   * - COLISTIN
+     - —
+     - —
+     - Colistin
+   * - FOSFOMYCIN
+     - —
+     - Does not start with fosA
+     - Fosfomycin
+   * - FOSFOMYCIN
+     - —
+     - Starts with fosA
+     - Not reported
+   * - MACROLIDE
+     - —
+     - —
+     - Macrolides
+   * - PHENICOL
+     - —
+     - —
+     - Phenicols
+   * - QUINOLONE
+     - —
+     - Subtype does not start with POINT
+     - Quinolones
+   * - FLUOROQUINOLONE
+     - —
+     - Subtype does not start with POINT
+     - Quinolones
+   * - QUINOLONE
+     - —
+     - Subtype starts with POINT (including POINT_DISRUPT)
+     - Quinolones_mut
+   * - FLUOROQUINOLONE
+     - —
+     - Subtype starts with POINT (including POINT_DISRUPT)
+     - Quinolones_mut
+   * - RIFAMYCIN
+     - —
+     - —
+     - Rifamycin
+   * - SULFONAMIDE
+     - —
+     - —
+     - Sulfonamides
+   * - TETRACYCLINE
+     - —
+     - —
+     - Tetracyclines
+   * - TIGECYCLINE
+     - —
+     - —
+     - Tigecycline
+   * - TRIMETHOPRIM
+     - —
+     - —
+     - Trimethoprim
+   * - CEPHALOTHIN
+     - —
+     - —
+     - Bla_chr
+   * - BETA-LACTAM
+     - BETA-LACTAM
+     - Subclass is BETA-LACTAM
+     - Bla_acquired
+   * - BETA-LACTAM
+     - BETA-LACTAM
+     - Any other subtype
+     - Bla_acquired
+   * - BETA-LACTAM
+     - CARBAPENEM
+     - —
+     - Bla_Carb
+   * - BETA-LACTAM
+     - CEPHALOSPORIN
+     - —
+     - Bla_ESBL_acquired
+   * - BETA-LACTAM
+     - CEPHALOSPORIN
+     - Subtype starts with POINT (including POINT_DISRUPT)
+     - OXY_mutations
+   * - BETA-LACTAM
+     - TANIBORBACTAM
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - AMOXICILLIN-CLAVULANIC ACID
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - PIPERACILLIN-TAZOBACTAM
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - TICARCILLIN-CLAVULANIC ACID
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - SULBACTAM-DURLOBACTAM
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - CEFTAZIDIME-AVIBACTAM
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - TAZOBACTAM
+     - —
+     - Bla_inhibitor
+   * - BETA-LACTAM
+     - BETA-LACTAMASE INHIBITOR
+     - —
+     - Bla_inhibitor
+   * - INHIBITOR
+     - —
+     - —
+     - Bla_inhibitor
+   * - Any other AMR class
+     - —
+     - Includes EFFLUX and other classes
+     - Other Classes
 
 
 Outputs
