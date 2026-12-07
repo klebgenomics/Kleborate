@@ -7,7 +7,7 @@ Modules for *Klebsiella pneumoniae* species complex
 
    --preset kpsc_all
 
-These modules will be run if the ``enterobacterales__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
+These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
 
 We've included the phylogroup numbers in the table below for backwards compatibility with older literature, but these names are not used in the Kleborate output. See `this review <https://doi.org/10.1038/s41579-019-0315-1>`_ for an overview of the species complex. 
 

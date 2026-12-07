@@ -1480,8 +1480,8 @@
         "max_GC_Content": 57.24
     },
     "Klebsiella grimontii": {
-        "min_genome_size": 5500000,
-        "max_genome_size": 6800000,
+        "min_genome_size": 5300000,
+        "max_genome_size": 7000000,
         "min_N50": 93000,
         "max_N50": 0,
         "min_no_of_contigs": 0,
@@ -1490,8 +1490,8 @@
         "max_GC_Content": 56.13
     },
     "Klebsiella huaxiensis": {
-        "min_genome_size": 6200000,
-        "max_genome_size": 6400000,
+        "min_genome_size": 5300000,
+        "max_genome_size": 7000000,
         "min_N50": 176000,
         "max_N50": 0,
         "min_no_of_contigs": 0,
@@ -1500,7 +1500,7 @@
         "max_GC_Content": 53.34
     },
     "Klebsiella michiganensis": {
-        "min_genome_size": 5700000,
+        "min_genome_size": 5300000,
         "max_genome_size": 7000000,
         "min_N50": 53000,
         "max_N50": 0,
@@ -1521,7 +1521,7 @@
     },
     "Klebsiella oxytoca": {
         "min_genome_size": 5300000,
-        "max_genome_size": 6800000,
+        "max_genome_size": 7000000,
         "min_N50": 64000,
         "max_N50": 0,
         "min_no_of_contigs": 0,
@@ -1530,8 +1530,8 @@
         "max_GC_Content": 55.33
     },
     "Klebsiella pasteurii": {
-        "min_genome_size": 5800000,
-        "max_genome_size": 6500000,
+        "min_genome_size": 5300000,
+        "max_genome_size": 7000000,
         "min_N50": 216000,
         "max_N50": 0,
         "min_no_of_contigs": 0,
@@ -1580,8 +1580,8 @@
         "max_GC_Content": 56.7
     },
     "Klebsiella spallanzanii": {
-        "min_genome_size": 5800000,
-        "max_genome_size": 6300000,
+        "min_genome_size": 5300000,
+        "max_genome_size": 7000000,
         "min_N50": 103000,
         "max_N50": 0,
         "min_no_of_contigs": 0,

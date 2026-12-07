@@ -13,7 +13,7 @@ Modules for *Klebsiella oxytoca* species complex
    :width: 90%
    :alt: Klebsiella species tree
 
-These modules will be run if the ``enterobacterales__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree above, and listed in the table below. 
+These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree above, and listed in the table below. 
 
 .. list-table::
 
@@ -182,10 +182,23 @@ Used to screen for point mutations in species-specific resistance markers (defau
 Number of threads to use for alignment.
 
 
-Outputs
-++++++++++++++++++
+Kleborate assigns the detected AMR determinants to output columns according to their AMRFinderPlus class, subclass and, where applicable, subtype:
 
-Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
+* Beta-lactam resistance determinants are further classified using the AMRFinderPlus ``Subclass`` field. Determinants associated with carbapenem resistance, extended-spectrum beta-lactamases (ESBLs) and beta-lactamase inhibitors are assigned to the ``Bla_Carb``, ``Bla_ESBL_acquired`` and ``Bla_inhibitor`` columns, respectively. Other beta-lactam determinants are assigned to ``Bla_acquired``, while ``CEPHALOTHIN`` determinants are reported in ``Bla_chr``.
+
+* The ``blaOXY`` point mutations are assigned to the ``OXY_mutations`` column, whereas other ``blaOXY`` alleles are reported in ``Bla_chr``.
+
+* Quinolone resistance determinants are separated according to their subtype. Point mutations are assigned to ``Quinolones_mut``, while other quinolone determinants are reported in ``Quinolones``. 
+
+* Determinants with element symbols beginning with ``fosA``, ``oqxA`` or ``oqxB`` are excluded from the  Kleborate output.
+
+* Other AMR determinants including EFFLUX, are grouped under ``Other Classes``.
+
+Gene symbols are annotated with ``?`` when reference coverage is below 100% and ``*`` when sequence identity is below 100%
+
+
+Mapping of AMRFinderPlus classes and subclasses to Kleborate columns
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
 .. list-table::
    :header-rows: 0
@@ -193,35 +206,26 @@ Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
    * - **Column name**
      - **Markers assigned as NCBI class/subclass**
 
-   * - ``Penicillins``
-     - BETA-LACTAM, CEPHALOTHIN
-
-   * - ``Carbapenems``
-     - CARBAPENEM
-
-   * - ``ESBL``
-     - CEPHALOSPORIN (note these can be assumed to be 3rd generation cephalosporins)
-
-   * - ``Beta-lactamase inhibitor``
-     - TANIBORBACTAM, AMOXICILLIN-CLAVULANIC ACID, PIPERACILLIN-TAZOBACTAM, TICARCILLIN-CLAVULANIC ACID, SULBACTAM-DURLOBACTAM, CEFTAZIDIME-AVIBACTAM, TAZOBACTAM
-
    * - ``Aminoglycosides``
      - AMINOGLYCOSIDE
-
-   * - ``Quinolones``
-     - FLUOROQUINOLONE, QUINOLONE
-
-   * - ``Fosfomycin``
-     - FOSFOMYCIN
 
    * - ``Colistin``
      - COLISTIN
 
-   * - ``Phenicols``
-     - PHENICOL
+   * - ``Fosfomycin``
+     - FOSFOMYCIN (excluding markers whose element symbols start with ``fosA``)
 
    * - ``Macrolides``
      - MACROLIDE
+
+   * - ``Phenicols``
+     - PHENICOL
+
+   * - ``Quinolones``
+     - QUINOLONE, FLUOROQUINOLONE (excluding point mutations)
+
+   * - ``Quinolones_mut``
+     - QUINOLONE, FLUOROQUINOLONE (subtype POINT or POINT_DISRUPT)
 
    * - ``Rifamycin``
      - RIFAMYCIN
@@ -238,5 +242,98 @@ Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
    * - ``Trimethoprim``
      - TRIMETHOPRIM
 
+   * - ``Bla_chr``
+     - CEPHALOTHIN; non-point ``blaOXY`` detections
+
+   * - ``OXY_mutations``
+     - ``blaOXY`` point mutations (subtype POINT or POINT_DISRUPT)
+
+   * - ``Bla_acquired``
+     - BETA-LACTAM with subclass BETA-LACTAM or any other unmapped subclass
+
+   * - ``Bla_ESBL_acquired``
+     - BETA-LACTAM with subclass CEPHALOSPORIN
+
+   * - ``Bla_Carb``
+     - BETA-LACTAM with subclass CARBAPENEM
+
+   * - ``Bla_inhibitor``
+     - BETA-LACTAM with subclass TANIBORBACTAM, AMOXICILLIN-CLAVULANIC ACID, PIPERACILLIN-TAZOBACTAM, TICARCILLIN-CLAVULANIC ACID, SULBACTAM-DURLOBACTAM, CEFTAZIDIME-AVIBACTAM, TAZOBACTAM or BETA-LACTAMASE INHIBITOR
+
    * - ``Other Classes``
-     - other CLASS values
+     - Any other AMR class not explicitly mapped to the output columns above.
+
+   * - ``Excluded from output``
+     - Markers with element symbols starting with ``fosA``, ``oqxA`` or ``oqxB``.
+
+
+Outputs
+++++++++++++++++++
+
+Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
+
+
+.. list-table::
+   :header-rows: 0
+
+   * - **Column name**
+     - **Markers assigned as NCBI class/subclass or other assignment rules**
+
+   * - ``Aminoglycosides``
+     - AMINOGLYCOSIDE
+
+   * - ``Colistin``
+     - COLISTIN
+
+   * - ``Fosfomycin``
+     - FOSFOMYCIN (excluding ``fosA`` alleles)
+
+   * - ``Macrolides``
+     - MACROLIDE
+
+   * - ``Phenicols``
+     - PHENICOL
+
+   * - ``Quinolones``
+     - QUINOLONE, FLUOROQUINOLONE alleles
+
+   * - ``Quinolones_mut``
+     - QUINOLONE, FLUOROQUINOLONE 
+
+   * - ``Rifamycin``
+     - RIFAMYCIN
+
+   * - ``Sulfonamides``
+     - SULFONAMIDE
+
+   * - ``Tetracyclines``
+     - TETRACYCLINE
+
+   * - ``Tigecycline``
+     - TIGECYCLINE
+
+   * - ``Trimethoprim``
+     - TRIMETHOPRIM
+
+   * - ``Bla_chr``
+     -  ``blaOXY`` alleles
+
+   * - ``OXY_mutations``
+     - ``blaOXY`` point mutations 
+
+   * - ``Bla_acquired``
+     - BETA-LACTAM with subclass ``BETA-LACTAM`` or any unmapped subclass
+
+   * - ``Bla_ESBL_acquired``
+     - BETA-LACTAM with subclass ``CEPHALOSPORIN``
+
+   * - ``Bla_Carb``
+     - BETA-LACTAM with subclass ``CARBAPENEM``
+
+   * - ``Bla_inhibitor``
+     - BETA-LACTAM with subclass TANIBORBACTAM, AMOXICILLIN-CLAVULANIC ACID, PIPERACILLIN-TAZOBACTAM, TICARCILLIN-CLAVULANIC ACID, SULBACTAM-DURLOBACTAM, CEFTAZIDIME-AVIBACTAM, TAZOBACTAM or BETA-LACTAMASE INHIBITOR; also the INHIBITOR class
+
+   * - ``Other Classes``
+     - Any other AMR class including EFFLUX.
+
+``fosA``, ``oqxA`` and ``oqxB`` markers are excluded from theoutput.
