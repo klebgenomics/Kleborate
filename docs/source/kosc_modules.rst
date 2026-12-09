@@ -203,154 +203,17 @@ Kleborate assigns detected AMR determinants to output columns according to their
 
 * Quinolone resistance determinants are separated according to their subtype. Point mutations are assigned to ``Quinolones_mut``, while other quinolone alleles are reported in ``Quinolones``. 
 
-* The core genes *oqxAB* and *fosA*, which are present in most *Ko*SC species and are not considered clinically relevant, are excluded from the main Kleborate output. 
+* The core genes *oqxAB* and *fosA*, which are present in most *Ko*SC species and are not considered clinically relevant, are excluded from the main Kleborate output (but are retained in the hAMRonization report). 
 
 * Other AMR determinants, including EFFLUX classes, are grouped under ``Other Classes``.
 
 Gene symbols are annotated with ``?`` when reference coverage is below 100% and ``*`` when sequence identity is below 100%.
 
 
-Mapping of AMRFinderPlus classes and subclasses to Kleborate columns
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-.. list-table::
-   :header-rows: 0
-
-   * - **AMRFinderPlus Class**
-     - **AMRFinderPlus Subclass**
-     - **Other logic / condition**
-     - **Kleborate output column**
-   * - AMINOGLYCOSIDE
-     - —
-     - —
-     - Aminoglycosides
-   * - COLISTIN
-     - —
-     - —
-     - Colistin
-   * - FOSFOMYCIN
-     - —
-     - Does not start with fosA
-     - Fosfomycin
-   * - FOSFOMYCIN
-     - —
-     - Starts with fosA
-     - Not reported
-   * - MACROLIDE
-     - —
-     - —
-     - Macrolides
-   * - PHENICOL
-     - —
-     - —
-     - Phenicols
-   * - QUINOLONE
-     - —
-     - Subtype does not start with POINT
-     - Quinolones
-   * - FLUOROQUINOLONE
-     - —
-     - Subtype does not start with POINT
-     - Quinolones
-   * - QUINOLONE
-     - —
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - Quinolones_mut
-   * - FLUOROQUINOLONE
-     - —
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - Quinolones_mut
-   * - RIFAMYCIN
-     - —
-     - —
-     - Rifamycin
-   * - SULFONAMIDE
-     - —
-     - —
-     - Sulfonamides
-   * - TETRACYCLINE
-     - —
-     - —
-     - Tetracyclines
-   * - TIGECYCLINE
-     - —
-     - —
-     - Tigecycline
-   * - TRIMETHOPRIM
-     - —
-     - —
-     - Trimethoprim
-   * - CEPHALOTHIN
-     - —
-     - —
-     - Bla_chr
-   * - BETA-LACTAM
-     - BETA-LACTAM
-     - Subclass is BETA-LACTAM
-     - Bla_acquired
-   * - BETA-LACTAM
-     - BETA-LACTAM
-     - Any other subtype
-     - Bla_acquired
-   * - BETA-LACTAM
-     - CARBAPENEM
-     - —
-     - Bla_Carb
-   * - BETA-LACTAM
-     - CEPHALOSPORIN
-     - —
-     - Bla_ESBL_acquired
-   * - BETA-LACTAM
-     - CEPHALOSPORIN
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - OXY_mutations
-   * - BETA-LACTAM
-     - TANIBORBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - AMOXICILLIN-CLAVULANIC ACID
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - PIPERACILLIN-TAZOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - TICARCILLIN-CLAVULANIC ACID
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - SULBACTAM-DURLOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - CEFTAZIDIME-AVIBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - TAZOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - BETA-LACTAMASE INHIBITOR
-     - —
-     - Bla_inhibitor
-   * - INHIBITOR
-     - —
-     - —
-     - Bla_inhibitor
-   * - Any other AMR class
-     - —
-     - Includes EFFLUX and other classes
-     - Other Classes
-
-
 Outputs
 ++++++++++++++++++
 
-Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
-
+Results of the *Klebsiella oxytoca* AMR module are reported in the main Kleborate output file, grouped by drug class:
 
 .. list-table::
    :header-rows: 0
@@ -415,4 +278,11 @@ Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
    * - ``Other Classes``
      - Any other AMR class including EFFLUX.
 
-``fosA``, ``oqxA`` and ``oqxB`` markers are excluded from theoutput.
+``fosA``, ``oqxA`` and ``oqxB`` markers are excluded from the output.
+
+
+This module also uses hAMRonization to format the AMRFinderPlus results according to the `hAMRonization specification <https://github.com/pha4ge/hAMRonization>`_, generating a dedicated output file with full AMR details ``klebsiella_oxytoca_complex_hAMRonization_output.txt``. Default behaviour is to generate this hAMRonization-formated file and delete the original AMRFinderPlus report. 
+
+* If you want to retain the raw AMRFinderPluls, set ``--save_raw_amrfinder``
+
+* If you don't want the hAMRonization file, set ``--no_hamronization``
