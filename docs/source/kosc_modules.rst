@@ -8,32 +8,45 @@ Modules for *Klebsiella oxytoca* species complex
 
    --preset kosc
 
+These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree and/or listed in the table below. 
+
 .. figure:: _static/kleborate_species_tree.png
    :align: center
    :width: 90%
    :alt: Klebsiella species tree
 
-These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree above, and listed in the table below. 
-
 .. list-table::
 
-   * - Klebsiella oxytoca
-
-   * - Klebsiella grimontii
-
-   * - Klebsiella michiganensis
-
-   * - Klebsiella pasteurii
-
-   * - Klebsiella huaxiensis
-
-   * - Klebsiella spallanzanii
-
-   * - Klebsiella mammaliorum 
-
+   * - Species
+     - Phylogroup
+     - Reference
+   * - *Klebsiella michiganensis*
+     - Ko1
+     - `Saha, R. 2013 Curr Microbiol 66(1):72-8 <https://doi.org/10.1007/s00284-012-0245-x>`_
+   * - *Klebsiella oxytoca*
+     - Ko2
+     - `Brisse, S. 2006 in The prokaryotes, section 3.3, p159–196 <https://doi.org/10.1007/0-387-30746-X_8>`_
+   * - *Klebsiella spallanzanii*
+     - Ko3
+     - `Merla, C. 2019 Front Microbiol 25(10):2360 <https://doi.org/10.3389/fmicb.2019.02360>`_
+   * - *Klebsiella pasteurii*
+     - Ko4
+     - `Merla, C. 2019 Front Microbiol 25(10):2360 <https://doi.org/10.3389/fmicb.2019.02360>`_
+   * - *Klebsiella grimontii*
+     - Ko6
+     - `Passet & Brisse. 2018 Int J Sys Evol Microbiol 68(1):377-381 <https://doi.org/10.1099/ijsem.0.002517>`_
+   * - *Klebsiella huaxiensis*
+     - Ko8
+     - `Hu, Y. 2019 Int J Sys Evol Microbiol 60(1):333-336 <https://doi.org/10.1099/ijsem.0.003102>`_
+   * - *Klebsiella mammaliorum* / Klebsiella Taxon 3
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
    * - Klebsiella Taxon 1
-
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
    * - Klebsiella Taxon 2
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
 
 MLST
 ---------
