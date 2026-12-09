@@ -7,7 +7,7 @@ Modules for *Klebsiella pneumoniae* species complex
 
    --preset kpsc_all
 
-These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
+All modules listed below will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. As the cgMLST module takes ~30 seconds per genome (~doubling the runtime), if you don't actually want cgMLST (and the associated LIN code, sublineage, and clonal group calls) you can skip this it by using ``--preset kpsc`` which runs all modules below except the cgMLST module.
 
 .. figure:: _static/kleborate_species_tree.png
    :align: center
