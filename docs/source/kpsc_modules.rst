@@ -9,8 +9,6 @@ Modules for *Klebsiella pneumoniae* species complex
 
 These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
 
-We've included the phylogroup numbers in the table below for backwards compatibility with older literature, but these names are not used in the Kleborate output. See `this review <https://doi.org/10.1038/s41579-019-0315-1>`_ for an overview of the species complex. 
-
 .. figure:: _static/kleborate_species_tree.png
    :align: center
    :width: 80%
@@ -53,7 +51,7 @@ We've included the phylogroup numbers in the table below for backwards compatibi
      - `Rodrigues et al. 2019 Res Microbiol ﻿S0923-2508:﻿30019-1 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_ (described as *africanensis* in this paper)
 
 
-:sup:`a` Kp phylogroup numbers as described in `Rodrigues et al. 2019 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_
+:sup:`a` Kp phylogroup numbers as described in `Rodrigues et al. 2019 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_. These are included in the table for backwards compatibility with older literature, but these names are not used in the Kleborate output. See `this review <https://doi.org/10.1038/s41579-019-0315-1>`_ for an overview of the species complex. 
 
 :sup:`b` alternative (older) Kp phylogroup numbers as described in `Brisse et al. 2001 <https://ijs.microbiologyresearch.org/content/journal/ijsem/10.1099/00207713-51-3-915#tab2>`_ and `Fevre et al. 2005 <https://aac.asm.org/content/49/12/5149>`_ prior to the identification of *K. variicola* subsp *tropica*\ , *K. quasivariicola* and *K. africana*.
 
@@ -111,7 +109,7 @@ At least this many exact matches are required to call an ST (default: 3)
 Outputs
 +++++++
 
-Output of the KpSC MLST module is the following columns:
+Output of the KpSC MLST module is the following columns in the main Kleborate report:
 
 .. list-table::
 
@@ -128,7 +126,47 @@ Output of the KpSC MLST module is the following columns:
 * Imprecise allele matches are indicated with a ``*``.
 * Imprecise ST calls are indicated with ``-nLV``\ , where n indicates the number of loci that disagree with the ST reported. So ``258-1LV`` indicates a single-locus variant (SLV) of ST258, i.e. 6/7 loci match ST258.
 
+Note that in addition to the main report, the ST is also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
 
+.. _kpsc__cgmlst:
+
+KpSC cgMLST 
+----------------
+.. code-block:: Python
+
+   -m kpsc__cgmlst
+
+
+This module performs cgMLST using the `MiST <https://github.com/BioinformaticsPlatformWIV-ISP/MiST>`_ tool, to type against the `KpSC cgMLST scheme <https://doi.org/10.1371/journal.pone.0004982>`_ hosted by BIGSdb-Pasteur. LIN codes are inferred from the cgSTs, and are used to report sublineage (SL) and clonal group (CG) designations, see `this paper <https://doi.org/10.1093/molbev/msac135>`_ for details of the scheme and `this PLoS Biology article <https://doi.org/10.1371/journal.pbio.3003781>`_ for more information and examples on LIN codes as nomenclature for bacterial lineages.
+
+.. note::
+
+   This module is included in the ``kpsc__all`` preset but note that it ~doubles the runtime per genome from ~30 seconds to 60 seconds. If you don't want cgMLST, or the associated LIN code, sublineage or clonal groups calls, you can run all other KpSC modules without cgMLST by using the ``kpsc`` preset.
+
+Outputs
+++++++
+
+cgMLST results are output in the following columns in the main Kleborate report:
+
+.. list-table::
+   :header-rows: 1
+
+   * - **Column name**
+     - **Content**
+
+   * - cgST
+     - Best matching scgST
+
+   * - LIN code
+     - LIN code / Partial LINcode for input strain
+
+   * - Sublineage
+     - Sublineage for input strain (based on the first 3 positions of the LIN code)
+
+   * - Clonal group
+     - Clonal group for input strain (based on the first 4 positions of the LIN code)
+
+Note that in addition to the main report, these results are also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
 
 .. _kpsc_virulence:
 
@@ -1079,46 +1117,6 @@ Wzi typing results are output in the following columns:
 
    * - K_locus
      - K locus typically associated with this wzi allele
-
-
-
-.. _kpsc__cgmlst:
-
-KpSC cgMLST 
-----------------
-.. code-block:: Python
-
-   -m kpsc__cgmlst
-
-
-This module performs cgMLST using the `MiST <https://github.com/BioinformaticsPlatformWIV-ISP/MiST>`_ tool, to type against the `KpSC cgMLST scheme <https://doi.org/10.1371/journal.pone.0004982>`_ hosted by BIGSdb-Pasteur. LIN codes are inferred from the cgSTs, and are used to report sublineage (SL) and clonal group (CG) designations, see `this paper <https://doi.org/10.1093/molbev/msac135>`_ for details of the scheme and `this PLoS Biology article <https://doi.org/10.1371/journal.pbio.3003781>`_ for more information and examples on LIN codes as nomenclature for bacterial lineages.
-
-.. note::
-
-   This module is not included in the ``kpsc`` preset because it ~doubles the runtime per genome from ~30 seconds to 60 seconds. If you want to use it, you need to specify the ``kpsc_all`` preset.
-
-Outputs
-++++++
-
-cgMLST results are output in the following columns:
-
-.. list-table::
-   :header-rows: 1
-
-   * - **Column name**
-     - **Content**
-
-   * - cgST
-     - Best matching scgST
-
-   * - LIN code
-     - LIN code / Partial LINcode for input strain
-
-   * - Sublineage
-     - Sublineage for input strain (based on the first 3 positions of the LIN code)
-
-   * - Clonal group
-     - Clonal group for input strain (based on the first 4 positions of the LIN code)
 
 
 .. _kpsc__mrk:
