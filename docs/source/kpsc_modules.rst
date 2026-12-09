@@ -1087,6 +1087,8 @@ Kaptive results are output in the following columns:
    * - Kaptive_version
      - Version of Kaptive.
 
+Note that in addition to the main report, the K and O types are also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
+
 
 .. _kpsc__wzi:
 
