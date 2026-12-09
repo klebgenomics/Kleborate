@@ -96,6 +96,9 @@ Output of the KoSC MLST module is the following columns:
 * Imprecise allele matches are indicated with a ``*``.
 * Imprecise ST calls are indicated with ``-nLV``\ , where n indicates the number of loci that disagree with the ST reported. So ``258-1LV`` indicates a single-locus variant (SLV) of ST258, i.e. 6/7 loci match ST258.
 
+Note that in addition to the main report, the ST is also reported in the additional PHA4GE-formatted file (``klebsiella_oxytoca_complex_genotype_spec``).
+
+
 
 .. _kosc__kaptive:
 
@@ -168,7 +171,7 @@ Kaptive results are output in the following columns:
    * - O_Extra_genes_details
      - Extra genes found in the locus.
   
-
+Note that in addition to the main report, the K and O types are also reported in the additional PHA4GE-formatted file (``klebsiella_oxytoca_complex_genotype_spec``).
 
 .. _kosc__amr:
 
