@@ -8,32 +8,45 @@ Modules for *Klebsiella oxytoca* species complex
 
    --preset kosc
 
+These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree and/or listed in the table below. 
+
 .. figure:: _static/kleborate_species_tree.png
    :align: center
    :width: 90%
    :alt: Klebsiella species tree
 
-These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. oxytoca* species complex (KoSC) labelled in the tree above, and listed in the table below. 
-
 .. list-table::
 
-   * - Klebsiella oxytoca
-
-   * - Klebsiella grimontii
-
-   * - Klebsiella michiganensis
-
-   * - Klebsiella pasteurii
-
-   * - Klebsiella huaxiensis
-
-   * - Klebsiella spallanzanii
-
-   * - Klebsiella mammaliorum 
-
+   * - Species
+     - Phylogroup
+     - Reference
+   * - *Klebsiella michiganensis*
+     - Ko1
+     - `Saha, R. 2013 Curr Microbiol 66(1):72-8 <https://doi.org/10.1007/s00284-012-0245-x>`_
+   * - *Klebsiella oxytoca*
+     - Ko2
+     - `Brisse, S. 2006 in The prokaryotes, section 3.3, p159–196 <https://doi.org/10.1007/0-387-30746-X_8>`_
+   * - *Klebsiella spallanzanii*
+     - Ko3
+     - `Merla, C. 2019 Front Microbiol 25(10):2360 <https://doi.org/10.3389/fmicb.2019.02360>`_
+   * - *Klebsiella pasteurii*
+     - Ko4
+     - `Merla, C. 2019 Front Microbiol 25(10):2360 <https://doi.org/10.3389/fmicb.2019.02360>`_
+   * - *Klebsiella grimontii*
+     - Ko6
+     - `Passet & Brisse. 2018 Int J Sys Evol Microbiol 68(1):377-381 <https://doi.org/10.1099/ijsem.0.002517>`_
+   * - *Klebsiella huaxiensis*
+     - Ko8
+     - `Hu, Y. 2019 Int J Sys Evol Microbiol 60(1):333-336 <https://doi.org/10.1099/ijsem.0.003102>`_
+   * - *Klebsiella mammaliorum* / Klebsiella Taxon 3
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
    * - Klebsiella Taxon 1
-
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
    * - Klebsiella Taxon 2
+     - -
+     - `Yang, J. 2022 Clin Microbiol Rev 35(1):e00006-21 <https://doi.org/10.1128/CMR.00006-21>`_
 
 MLST
 ---------
@@ -82,6 +95,9 @@ Output of the KoSC MLST module is the following columns:
 * Kleborate makes an effort to report the closest matching ST if a precise match is not found.
 * Imprecise allele matches are indicated with a ``*``.
 * Imprecise ST calls are indicated with ``-nLV``\ , where n indicates the number of loci that disagree with the ST reported. So ``258-1LV`` indicates a single-locus variant (SLV) of ST258, i.e. 6/7 loci match ST258.
+
+Note that in addition to the main report, the ST is also reported in the additional PHA4GE-formatted file (``klebsiella_oxytoca_complex_genotype_spec``).
+
 
 
 .. _kosc__kaptive:
@@ -155,7 +171,7 @@ Kaptive results are output in the following columns:
    * - O_Extra_genes_details
      - Extra genes found in the locus.
   
-
+Note that in addition to the main report, the K and O types are also reported in the additional PHA4GE-formatted file (``klebsiella_oxytoca_complex_genotype_spec``).
 
 .. _kosc__amr:
 
@@ -190,154 +206,17 @@ Kleborate assigns detected AMR determinants to output columns according to their
 
 * Quinolone resistance determinants are separated according to their subtype. Point mutations are assigned to ``Quinolones_mut``, while other quinolone alleles are reported in ``Quinolones``. 
 
-* The core genes *oqxAB* and *fosA*, which are present in most *Ko*SC species and are not considered clinically relevant, are excluded from the main Kleborate output. 
+* The core genes *oqxAB* and *fosA*, which are present in most *Ko*SC species and are not considered clinically relevant, are excluded from the main Kleborate output (but are retained in the hAMRonization report). 
 
 * Other AMR determinants, including EFFLUX classes, are grouped under ``Other Classes``.
 
 Gene symbols are annotated with ``?`` when reference coverage is below 100% and ``*`` when sequence identity is below 100%.
 
 
-Mapping of AMRFinderPlus classes and subclasses to Kleborate columns
-++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
-
-.. list-table::
-   :header-rows: 0
-
-   * - **AMRFinderPlus Class**
-     - **AMRFinderPlus Subclass**
-     - **Other logic / condition**
-     - **Kleborate output column**
-   * - AMINOGLYCOSIDE
-     - —
-     - —
-     - Aminoglycosides
-   * - COLISTIN
-     - —
-     - —
-     - Colistin
-   * - FOSFOMYCIN
-     - —
-     - Does not start with fosA
-     - Fosfomycin
-   * - FOSFOMYCIN
-     - —
-     - Starts with fosA
-     - Not reported
-   * - MACROLIDE
-     - —
-     - —
-     - Macrolides
-   * - PHENICOL
-     - —
-     - —
-     - Phenicols
-   * - QUINOLONE
-     - —
-     - Subtype does not start with POINT
-     - Quinolones
-   * - FLUOROQUINOLONE
-     - —
-     - Subtype does not start with POINT
-     - Quinolones
-   * - QUINOLONE
-     - —
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - Quinolones_mut
-   * - FLUOROQUINOLONE
-     - —
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - Quinolones_mut
-   * - RIFAMYCIN
-     - —
-     - —
-     - Rifamycin
-   * - SULFONAMIDE
-     - —
-     - —
-     - Sulfonamides
-   * - TETRACYCLINE
-     - —
-     - —
-     - Tetracyclines
-   * - TIGECYCLINE
-     - —
-     - —
-     - Tigecycline
-   * - TRIMETHOPRIM
-     - —
-     - —
-     - Trimethoprim
-   * - CEPHALOTHIN
-     - —
-     - —
-     - Bla_chr
-   * - BETA-LACTAM
-     - BETA-LACTAM
-     - Subclass is BETA-LACTAM
-     - Bla_acquired
-   * - BETA-LACTAM
-     - BETA-LACTAM
-     - Any other subtype
-     - Bla_acquired
-   * - BETA-LACTAM
-     - CARBAPENEM
-     - —
-     - Bla_Carb
-   * - BETA-LACTAM
-     - CEPHALOSPORIN
-     - —
-     - Bla_ESBL_acquired
-   * - BETA-LACTAM
-     - CEPHALOSPORIN
-     - Subtype starts with POINT (including POINT_DISRUPT)
-     - OXY_mutations
-   * - BETA-LACTAM
-     - TANIBORBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - AMOXICILLIN-CLAVULANIC ACID
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - PIPERACILLIN-TAZOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - TICARCILLIN-CLAVULANIC ACID
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - SULBACTAM-DURLOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - CEFTAZIDIME-AVIBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - TAZOBACTAM
-     - —
-     - Bla_inhibitor
-   * - BETA-LACTAM
-     - BETA-LACTAMASE INHIBITOR
-     - —
-     - Bla_inhibitor
-   * - INHIBITOR
-     - —
-     - —
-     - Bla_inhibitor
-   * - Any other AMR class
-     - —
-     - Includes EFFLUX and other classes
-     - Other Classes
-
-
 Outputs
 ++++++++++++++++++
 
-Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
-
+Results of the *Klebsiella oxytoca* AMR module are reported in the main Kleborate output file, grouped by drug class:
 
 .. list-table::
    :header-rows: 0
@@ -402,4 +281,11 @@ Results of the *Klebsiella oxytoca* AMR module are grouped by drug class:
    * - ``Other Classes``
      - Any other AMR class including EFFLUX.
 
-``fosA``, ``oqxA`` and ``oqxB`` markers are excluded from theoutput.
+``fosA``, ``oqxA`` and ``oqxB`` markers are excluded from the output.
+
+
+This module also uses hAMRonization to format the AMRFinderPlus results according to the `hAMRonization specification <https://github.com/pha4ge/hAMRonization>`_, generating a dedicated output file with full AMR details ``klebsiella_oxytoca_complex_hAMRonization_output.txt``. Default behaviour is to generate this hAMRonization-formated file and delete the original AMRFinderPlus report. 
+
+* If you want to retain the raw AMRFinderPluls, set ``--save_raw_amrfinder``
+
+* If you don't want the hAMRonization file, set ``--no_hamronization``

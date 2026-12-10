@@ -7,9 +7,7 @@ Modules for *Klebsiella pneumoniae* species complex
 
    --preset kpsc_all
 
-These modules will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. 
-
-We've included the phylogroup numbers in the table below for backwards compatibility with older literature, but these names are not used in the Kleborate output. See `this review <https://doi.org/10.1038/s41579-019-0315-1>`_ for an overview of the species complex. 
+All modules listed below will be run if the ``general__species``\   module confirms the input assembly as a member of the *K. pneumoniae* species complex (KpSC) labelled in the tree below. As the cgMLST module takes ~30 seconds per genome (~doubling the runtime), if you don't actually want cgMLST (and the associated LIN code, sublineage, and clonal group calls) you can skip this it by using ``--preset kpsc`` which runs all modules below except the cgMLST module.
 
 .. figure:: _static/kleborate_species_tree.png
    :align: center
@@ -53,7 +51,7 @@ We've included the phylogroup numbers in the table below for backwards compatibi
      - `Rodrigues et al. 2019 Res Microbiol ﻿S0923-2508:﻿30019-1 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_ (described as *africanensis* in this paper)
 
 
-:sup:`a` Kp phylogroup numbers as described in `Rodrigues et al. 2019 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_
+:sup:`a` Kp phylogroup numbers as described in `Rodrigues et al. 2019 <https://www.sciencedirect.com/science/article/pii/S0923250819300191?via%3Dihub>`_. These are included in the table for backwards compatibility with older literature, but these names are not used in the Kleborate output. See `this review <https://doi.org/10.1038/s41579-019-0315-1>`_ for an overview of the species complex. 
 
 :sup:`b` alternative (older) Kp phylogroup numbers as described in `Brisse et al. 2001 <https://ijs.microbiologyresearch.org/content/journal/ijsem/10.1099/00207713-51-3-915#tab2>`_ and `Fevre et al. 2005 <https://aac.asm.org/content/49/12/5149>`_ prior to the identification of *K. variicola* subsp *tropica*\ , *K. quasivariicola* and *K. africana*.
 
@@ -111,7 +109,7 @@ At least this many exact matches are required to call an ST (default: 3)
 Outputs
 +++++++
 
-Output of the KpSC MLST module is the following columns:
+Output of the KpSC MLST module is the following columns in the main Kleborate report:
 
 .. list-table::
 
@@ -128,7 +126,47 @@ Output of the KpSC MLST module is the following columns:
 * Imprecise allele matches are indicated with a ``*``.
 * Imprecise ST calls are indicated with ``-nLV``\ , where n indicates the number of loci that disagree with the ST reported. So ``258-1LV`` indicates a single-locus variant (SLV) of ST258, i.e. 6/7 loci match ST258.
 
+Note that in addition to the main report, the ST is also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
 
+.. _kpsc__cgmlst:
+
+KpSC cgMLST 
+----------------
+.. code-block:: Python
+
+   -m kpsc__cgmlst
+
+
+This module performs cgMLST using the `MiST <https://github.com/BioinformaticsPlatformWIV-ISP/MiST>`_ tool, to type against the `KpSC cgMLST scheme <https://doi.org/10.1371/journal.pone.0004982>`_ hosted by BIGSdb-Pasteur. LIN codes are inferred from the cgSTs, and are used to report sublineage (SL) and clonal group (CG) designations, see `this paper <https://doi.org/10.1093/molbev/msac135>`_ for details of the scheme and `this PLoS Biology article <https://doi.org/10.1371/journal.pbio.3003781>`_ for more information and examples on LIN codes as nomenclature for bacterial lineages.
+
+.. note::
+
+   This module is included in the ``kpsc__all`` preset but note that it ~doubles the runtime per genome from ~30 seconds to 60 seconds. If you don't want cgMLST, or the associated LIN code, sublineage or clonal groups calls, you can run all other KpSC modules without cgMLST by using the ``kpsc`` preset.
+
+Outputs
+++++++
+
+cgMLST results are output in the following columns in the main Kleborate report:
+
+.. list-table::
+   :header-rows: 1
+
+   * - **Column name**
+     - **Content**
+
+   * - cgST
+     - Best matching scgST
+
+   * - LIN code
+     - LIN code / Partial LINcode for input strain
+
+   * - Sublineage
+     - Sublineage for input strain (based on the first 3 positions of the LIN code)
+
+   * - Clonal group
+     - Clonal group for input strain (based on the first 4 positions of the LIN code)
+
+Note that in addition to the main report, these results are also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
 
 .. _kpsc_virulence:
 
@@ -381,7 +419,7 @@ When a *rmp* locus is detected, Kleborate runs additional checks for phase varia
 
 First we check for reversible (i.e. phase-variable) mutations in poly-nucleotide tracts within each open reading frame (ORF). If one is found, the corresponding gene field and the ``RmpADC_Status`` field is labelled as ``OFF``, based on `this paper <https://doi.org/10.1101/2025.09.12.675794>`. If all component ORFs are present and intact, the status is annotated as ``ON``, and if all component ORFs are present but one or more is ``OFF``, the status is annotated as ``OFF``. If any ORF is missing, the status is annotated as ``-`` and the ``RmpADC`` field is labelled ``(partial)``. The status of individual *rmp* genes are determined by assessing whether the detected allele sequence encodes a protein >95% of the expected length (ON), and if not then if adding one or two nucleotides to the poly tract restores the encoded protein to >95% of the expected length (OFF, i.e. reversible to ON) or does not restore it (<95%, protein irreversibly truncated). 
 
-Next we check the *rmpA* promoter, for reversible variation in the poly-T tract located 40 bp upstream of the start codon and for presence of the ARG box. If the poly tract length is less than 11T, the promoter and status fields are labelled as ``reduced`` to indicate reduced expression is expected, based on `this paper <https://doi.org/10.1101/2025.09.12.675794>`_. The label ``untypeable promoter`` indicates the length of the poly-T tract could not be determined (this usually means it is affected by a deletion or a contig break in the assembly). The label ``ARG-box lost`` indicates that the expected ARG box sequence (ATTGAATTTTTATTCATT) could not be identified within 150 bp upstream of *rmpA*, which may result in `dysregulation <https://doi.org/10.1038/s41467-025-61047-y>`. The presence/absence/truncation of *argR* is also reported, based on screening for the *argR* sequence of the KPPR1 reference genome.
+Next we check the *rmpA* promoter, for reversible variation in the poly-T tract located 40 bp upstream of the start codon and for presence of the ARG-box. If the poly tract length is less than 11T, the promoter and status fields are labelled as ``reduced`` to indicate reduced expression is expected, based on `this paper <https://doi.org/10.1101/2025.09.12.675794>`_. The label ``untypeable promoter`` indicates the length of the poly-T tract could not be determined (this usually means it is affected by a deletion or a contig break in the assembly). The label ``ARG-box lost`` indicates that the expected ARG-box sequence (ATTGAATTTTTATTCATT) could not be identified within 150 bp upstream of *rmpA*, which may result in `dysregulation <https://doi.org/10.1038/s41467-025-61047-y>`. The presence/absence/truncation of *argR* is also reported, based on screening for the *argR* sequence of the KPPR1 reference genome.
 
 The *rmpA2* gene is homologous to *rmpA*, and the klebsiella__rmpa2 module screens for alleles of *rmpA2*.
 
@@ -417,7 +455,7 @@ The *rmpA2* gene is homologous to *rmpA*, and the klebsiella__rmpa2 module scree
 
    * - 26
      - rmp 1; KpVP-1
-     - ON (ARG box lost)
+     - ON (ARG-box lost)
      - 2
      - 2
      - 2
@@ -435,20 +473,20 @@ The *rmpA2* gene is homologous to *rmpA*, and the klebsiella__rmpa2 module scree
 
    * - 147
      - rmp 1; KpVP-1
-     - ON (untypable promoter)
+     - ON (untypeable promoter)
      - 27
      - 2
      - 2
-     - untypable
+     - untypeable
      - present
 
    * - 26-1LV
      - rmp 1; KpVP-1 (partial)
-     - OFF (untypable promoter, ARG box lost)
+     - OFF (untypeable promoter, ARG-box lost)
      - 2*-0% (OFF)
      - 2
      - 2
-     - untypable (ARG-box lost)
+     - untypeable (ARG-box lost)
      - present
 
    * - 7
@@ -480,7 +518,7 @@ The *rmpA2* gene is homologous to *rmpA*, and the klebsiella__rmpa2 module scree
 
    * - 149-1LV
      - rmp 1; KpVP-1 (partial)
-     - OFF (ARG box lost)
+     - OFF (ARG-box lost)
      - 22*-54% (OFF)
      - 2
      - 2
@@ -527,7 +565,7 @@ Output of the rmst module is the following columns:
      - allele number (rmp locus)
 
    * - rmpA promoter
-     - expression states of the rmp promoter and ARG box
+     - expression states of the rmp promoter and ARG-box
 
    * - argR
      - Presence of argR gene
@@ -1049,6 +1087,8 @@ Kaptive results are output in the following columns:
    * - Kaptive_version
      - Version of Kaptive.
 
+Note that in addition to the main report, the K and O types are also reported in the additional PHA4GE-formatted file (``klebsiella_pneumo_complex_genotype_spec``).
+
 
 .. _kpsc__wzi:
 
@@ -1079,46 +1119,6 @@ Wzi typing results are output in the following columns:
 
    * - K_locus
      - K locus typically associated with this wzi allele
-
-
-
-.. _kpsc__cgmlst:
-
-KpSC cgMLST 
-----------------
-.. code-block:: Python
-
-   -m kpsc__cgmlst
-
-
-This module performs cgMLST using the `MiST <https://github.com/BioinformaticsPlatformWIV-ISP/MiST>`_ tool, to type against the `KpSC cgMLST scheme <https://doi.org/10.1371/journal.pone.0004982>`_ hosted by BIGSdb-Pasteur. LIN codes are inferred from the cgSTs, and are used to report sublineage (SL) and clonal group (CG) designations, see `this paper <https://doi.org/10.1093/molbev/msac135>`_ for details of the scheme and `this PLoS Biology article <https://doi.org/10.1371/journal.pbio.3003781>`_ for more information and examples on LIN codes as nomenclature for bacterial lineages.
-
-.. note::
-
-   This module is not included in the ``kpsc`` preset because it ~doubles the runtime per genome from ~30 seconds to 60 seconds. If you want to use it, you need to specify the ``kpsc_all`` preset.
-
-Outputs
-++++++
-
-cgMLST results are output in the following columns:
-
-.. list-table::
-   :header-rows: 1
-
-   * - **Column name**
-     - **Content**
-
-   * - cgST
-     - Best matching scgST
-
-   * - LIN code
-     - LIN code / Partial LINcode for input strain
-
-   * - Sublineage
-     - Sublineage for input strain (based on the first 3 positions of the LIN code)
-
-   * - Clonal group
-     - Clonal group for input strain (based on the first 4 positions of the LIN code)
 
 
 .. _kpsc__mrk:
