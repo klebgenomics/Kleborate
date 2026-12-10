@@ -49,7 +49,7 @@ The quality and completeness of Kleborate results depends on the quality of the 
 
    -m general__contig_stats
 
-This module generates some basic assembly statistics and compares them to the species-specific thresholds from `Qualibact <https://qualibact.org/species/>`_ to assess assembly quality (based on the species call reported by the module ``enterobacterales__species``, which is a prerequisite). The ``QC_warnings``\  column flags an assemblies that falls outside those specified thresholds, or if ambiguous bases (Ns) are detected in the sequence.
+This module generates some basic assembly statistics and compares them to the species-specific thresholds from `qc.watch <https://www.qc.watch/>`_ to assess assembly quality (based on the species call reported by the module ``enterobacterales__species``, which is a prerequisite). The ``QC_warnings``\  column flags an assemblies that falls outside those specified thresholds, or if ambiguous bases (Ns) are detected in the sequence.
 
 This module is included to help users understand their typing results in the context of assembly quality, although we recommend users conduct more comprehensive QC themselves before typing genomes (e.g. read-based analysis, screen for contamination, etc).
 

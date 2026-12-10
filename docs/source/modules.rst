@@ -35,7 +35,7 @@ Summary of available modules and their output columns
 
    * - **Module Name**
      - **Columns**
-   * - :ref:`enterobacterales__species <species_detection>`
+   * - :ref:`general__species <species_detection>`
      - species, species_match
    * - :ref:`general__contig_stats <contig_stats>`
      - contig_count, N50, largest_contig, total_size, ambiguous_bases, QC_warnings

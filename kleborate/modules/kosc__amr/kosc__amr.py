@@ -104,7 +104,7 @@ def format_hgvs(symbol):
 
     gene, mut = symbol.rsplit('_', 1)
 
-    nuc_match = re.match(r'^([ACGT])-?(\d+)([ACGT])$', mut, re.IGNORECASE)
+    nuc_match = re.match(r'^([ACGT])(-?\d+)([ACGT])$', mut, re.IGNORECASE)
     if nuc_match:
         ref, pos, alt = nuc_match.groups()
         return f"{gene}:c.{pos}{ref.upper()}>{alt.upper()}"
@@ -139,7 +139,7 @@ def categorize_class(class_name):
         'TRIMETHOPRIM': 'Trimethoprim',
         'RIFAMYCIN': 'Rifamycin',
         'COLISTIN': 'Colistin',
-        'CEPHALOTHIN': 'Bla_chr',
+        'CEPHALOTHIN': 'Bla_acquired',
         'FOSFOMYCIN': 'Fosfomycin',
         'INHIBITOR': 'Bla_inhibitor',
     }
