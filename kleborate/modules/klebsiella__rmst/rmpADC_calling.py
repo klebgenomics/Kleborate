@@ -45,6 +45,7 @@ def check_polyT_tract(hits_per_gene, assembly):
     results = []
     
     poly_t_pattern = re.compile(r"G(T+)A", re.IGNORECASE)
+    poly_t_alternative_pattern = re.compile(r"[AC](T+)A", re.IGNORECASE)
 
     rmpA_found = False
 
@@ -72,7 +73,10 @@ def check_polyT_tract(hits_per_gene, assembly):
                 
                 # Search for G(T+)A and check length
                 match = poly_t_pattern.search(upstream_seq)
-                # print(upstream_seq)
+                
+                # Only search alternative patterns if no preferred match exists
+                if not match:
+                    match = poly_t_alternative_pattern.search(upstream_seq)
 
                 if match:
                     poly_t_string = match.group(1)
