@@ -40,12 +40,12 @@ def check_polyT_tract(hits_per_gene, assembly):
     }
     
     assembly_seqs = dict(load_fasta(assembly))
-    upstream_length = 80
+    upstream_length = 50
     gene_prefix = "rmpA"
     results = []
     
-    poly_t_pattern = re.compile(r"G(TT+)A", re.IGNORECASE)
-    poly_t_alternative_pattern = re.compile(r"[AC](TT+)A", re.IGNORECASE)
+    poly_t_pattern = re.compile(r"G(T{5,})AATGC", re.IGNORECASE)
+    poly_t_alternative_pattern = re.compile(r"[AC](T{5,})AATGC", re.IGNORECASE)
 
     rmpA_found = False
 
@@ -70,7 +70,7 @@ def check_polyT_tract(hits_per_gene, assembly):
                     upstream_seq = reverse_complement(full_contig_seq[upstream_start:upstream_end])
                 else:
                     continue
-                
+                             
                 # Search for G(T+)A and check length
                 match = poly_t_pattern.search(upstream_seq)
                 
