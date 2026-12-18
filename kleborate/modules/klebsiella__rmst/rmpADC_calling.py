@@ -40,7 +40,7 @@ def check_polyT_tract(hits_per_gene, assembly):
     }
     
     assembly_seqs = dict(load_fasta(assembly))
-    upstream_length = 50
+    upstream_length = 80
     gene_prefix = "rmpA"
     results = []
     
