@@ -44,8 +44,8 @@ def check_polyT_tract(hits_per_gene, assembly):
     gene_prefix = "rmpA"
     results = []
     
-    poly_t_pattern = re.compile(r"G(T+)A", re.IGNORECASE)
-    poly_t_alternative_pattern = re.compile(r"[AC](T+)A", re.IGNORECASE)
+    poly_t_pattern = re.compile(r"G(TT+)A", re.IGNORECASE)
+    poly_t_alternative_pattern = re.compile(r"[AC](TT+)A", re.IGNORECASE)
 
     rmpA_found = False
 
