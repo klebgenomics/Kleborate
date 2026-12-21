@@ -29,11 +29,15 @@ def load_fasta(filename):
     with get_open_func(filename)(filename, 'rt') as fasta_file:
         name = ''
         sequence = ''
+        seen_header = False
         for line in fasta_file:
             line = line.strip()
             if not line:
                 continue
+            if not seen_header and line[0] == ';':  # comment line before the first record
+                continue
             if line[0] == '>':  # Header line = start of new contig
+                seen_header = True
                 if name:
                     fasta_seqs.append((name.split()[0], sequence.upper()))
                     sequence = ''

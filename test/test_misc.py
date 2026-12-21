@@ -78,3 +78,9 @@ def test_load_fasta_2():
 def test_load_fasta_3():
     fasta_seqs = load_fasta('test/test_misc/empty.fasta')
     assert len(fasta_seqs) == 0
+
+
+def test_load_fasta_4():
+    # ';' comment lines before the first record are skipped
+    fasta_seqs = load_fasta('test/test_misc/leading_comments.fasta')
+    assert fasta_seqs == load_fasta('test/test_misc/lowercase.fasta')
