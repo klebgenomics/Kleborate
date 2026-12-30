@@ -20,6 +20,7 @@ not, see <https://www.gnu.org/licenses/>.
 import collections
 import pathlib
 import pytest
+import shutil
 
 from .general__species import *
 
@@ -101,6 +102,16 @@ def test_get_results_3():
                           {})
     assert results['species'] == 'unknown'
     assert results['species_match'] == ''
+
+
+def test_assembly_name_with_shell_syntax(tmp_path, monkeypatch):
+    # The name must reach mash as a plain file name, not run as a command (issue #137).
+    monkeypatch.chdir(tmp_path)
+    assembly = tmp_path / 'isolate $(touch poc.txt).fna.gz'
+    shutil.copy(get_test_genome_dir() / 'GCF_000016305.1.fna.gz', assembly)
+    species, _ = get_enterobacterales__species(assembly, get_sketch_file())
+    assert species == 'Klebsiella pneumoniae'
+    assert not (tmp_path / 'poc.txt').exists()
 
 
 def test_enterobacterales__aerogenes():
