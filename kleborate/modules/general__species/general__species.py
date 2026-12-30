@@ -15,6 +15,7 @@ import argparse
 import os
 import pathlib
 import shutil
+import subprocess
 import sys
 
 
@@ -80,9 +81,11 @@ def get_results(assembly, minimap2_index, args, previous_results):
 
 
 def get_enterobacterales__species(assembly, sketch_file):
-    f = os.popen('mash dist ' + str(sketch_file) + ' ' + str(assembly))
+    # No shell: the assembly name comes from the user's files.
+    mash = subprocess.run(['mash', 'dist', str(sketch_file), str(assembly)],
+                          stdout=subprocess.PIPE, text=True)
     best_species, best_distance = None, 1.0
-    for line in f:
+    for line in mash.stdout.splitlines():
         line_parts = line.split('\t')
         reference = line_parts[0]
         if len(line_parts) >= 3:
@@ -91,7 +94,6 @@ def get_enterobacterales__species(assembly, sketch_file):
             if distance < best_distance:
                 best_distance = distance
                 best_species = species
-    f.close()
     best_species = clean_species_name(best_species)
     return best_species, best_distance
 
